@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Automata — NFA to DFA Simulator</title><style>:root{color-scheme:light;--text:#20252b;--muted:#555f6d;--line:#d5dae1;--blue:#245d9e;--green:#26734d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f5f6f8;color:var(--text);font:15px/1.5 Arial,sans-serif}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+header{background:white;border-bottom:1px solid var(--line);padding:14px max(20px,calc((100% - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-size:23px;font-weight:700;color:var(--text)}nav{display:flex;gap:20px;font-size:14px}main{max-width:1200px;margin:auto;padding:25px 20px 45px}.hero{margin-bottom:12px}h1{font-size:27px;line-height:1.3;margin:0 0 6px}h2{font-size:18px;margin:0}h3{font-size:15px;margin:0 0 7px}p{margin:0;color:var(--muted)}
+.hero-actions{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-top:18px}.hero-actions label{min-width:235px}#example-note{margin-top:10px;font-size:14px}label{font-size:14px;font-weight:600;display:block}label select{display:block;margin-top:5px;width:100%}
+button,input,select{font:inherit;border:1px solid #aeb7c2;border-radius:4px;background:white;color:var(--text);padding:8px 11px;min-height:38px;min-width:0}input{width:100%}button,select,summary{cursor:pointer}button:hover:enabled{background:#edf2f7;border-color:#73859b}button.primary{background:var(--blue);border-color:var(--blue);color:white}button.primary:hover:enabled{background:#19497f}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #6b9ed5;outline-offset:2px}
+.notice{font-size:14px;color:var(--green);min-height:24px;margin-bottom:8px}.notice.error{color:#a12121}.workspace,.lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid var(--line);border-radius:5px;padding:17px;min-width:0;scroll-margin-top:12px}.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}.card-head p{font-size:13px;margin-top:3px}.graph-card{display:flex;flex-direction:column}.graph{border:1px solid var(--line);border-radius:3px;background:white;min-height:290px;display:flex;flex-direction:column;overflow:hidden}.graph svg{width:100%;height:255px;display:block}.graph-tools{display:flex;gap:5px;flex-wrap:wrap;padding:7px;background:#f5f7f9;border-bottom:1px solid var(--line)}.graph-tools button{font-size:12px;padding:3px 8px;min-height:29px}.graph-info{font-size:13px;padding:8px;border-top:1px solid var(--line);overflow-wrap:anywhere}.blank{padding:30px 12px;flex:1;display:grid;place-content:center;text-align:center}.legend{font-size:12px;display:flex;flex-wrap:wrap;gap:15px;margin-top:9px;color:var(--muted)}
+.edge{stroke:#667587;stroke-width:2;fill:none}.edge.active{stroke:#a36712;stroke-width:3}.edge-label{fill:#293542;stroke:white;stroke-width:5;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;font:14px Consolas,monospace}.node{cursor:pointer}.node circle{fill:#edf4ff;stroke:var(--blue);stroke-width:2}.dfa .node circle{fill:#eef7f1;stroke:var(--green)}.node.active circle{stroke:#a36712;fill:#fff1cf}.node text{fill:#172334;text-anchor:middle;dominant-baseline:central;font:14px Consolas,monospace;pointer-events:none}.node:hover circle,.node:focus circle{stroke:#171e29;stroke-width:3}
+.practice{display:flex;flex-direction:column;gap:12px;margin:16px 0}#testing{order:-1}.row{display:flex;align-items:center;gap:8px}.wrap{flex-wrap:wrap}#word{flex:1;min-width:120px}#result,#proof{margin-top:12px;white-space:pre-line;line-height:1.8}#result{font-weight:600;color:var(--text)}#history{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;max-height:150px;overflow:auto}#history:empty{margin:0}#history button{font-size:13px;padding:5px 9px;min-height:32px}#history button[aria-current=true]{background:#e8f0fb;border-color:var(--blue)}
+summary{font-weight:600;font-size:15px;color:#34475e}summary::marker{color:#65778e}.details-body{padding-top:16px}.extra{margin-top:12px}.extra summary{font-size:13px;font-weight:400}.extra button{margin-top:10px}.builder,#tables,.reading{margin-top:12px}.builder .details-body{max-width:680px}.builder form{margin:12px 0}.builder .selectors{align-items:end}.builder ul{list-style:none;padding:0;margin:6px 0;max-height:180px;overflow:auto}.builder li{display:flex;gap:8px;align-items:center;padding:5px 0}.builder li label,.builder li span{margin-right:auto}.builder li button{font-size:12px;padding:4px 8px;min-height:29px}.builder input[type=checkbox]{width:auto;min-height:0;accent-color:var(--blue)}.file-actions{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.limit input{width:83px;margin-left:5px}
+.step,pre{border:1px solid var(--line);background:#f7f8fa;border-radius:3px;padding:12px;margin-bottom:12px;overflow:auto}.step code{display:block;margin-top:5px;overflow-wrap:anywhere}code,pre{font:14px/1.6 Consolas,monospace}.table-scroll{overflow:auto;max-height:400px}table{border-collapse:collapse;width:100%;font-size:13px;margin-top:6px}th,td{padding:8px 10px;text-align:left;border:1px solid var(--line);white-space:nowrap}th{background:#f1f4f8}.reading p{margin:10px 0;max-width:100ch}
+@media(max-width:650px){header{align-items:flex-start;flex-wrap:wrap;padding:12px 16px}nav{gap:16px}main{padding:20px 12px}.workspace,.lower{grid-template-columns:1fr}.card{padding:13px}.hero-actions{align-items:stretch}.hero-actions label{width:100%}.card-head{flex-wrap:wrap}.builder .selectors{flex-wrap:wrap}h1{font-size:24px}}
+</style></head>
+<body><header><a class="brand" href="#dashboard">Automata</a><nav aria-label="Main navigation"><a href="#builder">Edit NFA</a><a href="#testing">Test a string</a><a href="#algorithm">Help</a></nav></header>
+<main id="dashboard"><section class="hero"><div><h1>NFA to DFA Converter</h1><p>Choose an example, convert it, then try a string.</p></div><div class="hero-actions"><label>Choose an example<select id="examples"></select></label><button id="convert" class="primary">Convert to DFA</button></div><p id="example-note"></p></section>
+<div class="notice" id="notice" role="status"></div>
+<div class="workspace">
+
+<section class="card graph-card" id="nfa"><div class="card-head"><div><h2>NFA graph</h2><p id="nfa-meta"></p></div></div><div id="nfa-graph" class="graph"></div><div class="legend"><span>→ Start</span><span>◎ Accepting</span><span>ε Epsilon</span></div></section>
+<section class="card graph-card dfa" id="dfa"><div class="card-head"><div><h2>DFA graph</h2><p id="dfa-meta">Awaiting conversion</p></div></div><div id="dfa-graph" class="graph"></div><div class="legend"><span>→ Start</span><span>◎ Accepting</span><span>∅ Dead subset</span></div></section>
+</div>
+<div class="practice">
+<section class="card" id="testing"><div class="card-head"><div><h2>Test a string</h2><p id="test-help">Convert the example to start testing.</p></div></div><form id="test-form" class="row wrap"><input id="word" placeholder="e.g. 101" aria-label="Input word"><button class="primary">Test string</button><button type="button" id="empty">Test empty string (ε)</button></form><p id="result" aria-live="polite"></p><div id="history"></div><details class="extra"><summary>Check language equivalence</summary><button id="verify">Run equivalence check</button><p id="proof" aria-live="polite"></p></details></section><details class="card" id="conversion"><summary>See conversion steps</summary><div class="details-body"><div class="card-head"><div><h2>Conversion walkthrough</h2><p id="step-count">Subset construction</p></div><label class="limit">State limit <input id="limit" type="number" min="1" max="4096" value="128"></label></div><div class="step"><h3 id="step-title">Ready to convert</h3><code id="formula">ε-closure → move → ε-closure</code></div><div class="row wrap" id="controls"><button data-step="previous">← Previous</button><button data-step="next">Next →</button><button data-step="play">▶ Auto Play</button><button data-step="pause">Pause</button><button data-step="reset">Reset</button></div></div></details></div><details class="card builder" id="builder"><summary>Edit states and transitions</summary><div class="details-body"><div class="card-head"><div><h2>NFA Builder</h2></div><button id="reset" title="Reset to a blank automaton" class="quiet">Reset</button></div>
+<form id="add-state"><label for="state-name">States</label><div class="row"><input id="state-name" placeholder="e.g. q3" required><button>Add</button></div></form><p>Tick the states that should accept a string.</p><ul id="states"></ul>
+<div class="row selectors"><label>Initial state<select id="initial"></select></label><form id="alphabet-form"><label>Alphabet<div class="row"><input id="alphabet" aria-label="Comma-separated alphabet symbols"><button>Set</button></div></label></form></div>
+<form id="add-edge"><label>Transitions</label><div class="row"><select id="from" aria-label="From state"></select><select id="symbol" aria-label="Transition symbol"></select><select id="to" aria-label="To state"></select><button title="Add transition">Add transition</button></div></form><ul id="edges"></ul>
+<div class="row file-actions"><button id="import">Import JSON</button><button id="export">Export JSON</button><input type="file" id="file" accept=".json,application/json" hidden></div></div></details>
+<details class="card" id="tables"><summary>View transition tables</summary><div class="details-body"><div class="card-head"><h2>Transition tables</h2><button id="csv">Download DFA CSV</button></div><div class="lower"><div><h3>NFA</h3><div class="table-scroll" id="nfa-table"></div></div><div><h3>DFA</h3><div class="table-scroll" id="dfa-table"></div></div></div></div></details>
+<details class="card reading" id="algorithm"><summary>How subset construction works</summary><div class="details-body"><h2>Subset construction</h2><p>A finite automaton reads a word using a finite set of states. An NFA may have zero, one, or several destinations for the same state and symbol, and it can follow ε edges without consuming input. It accepts if at least one path ends in a final state. A DFA has exactly one destination for every state and symbol.</p><p>The ε-closure of a set includes the set itself and every state reachable from it using ε edges alone. Subset construction turns the entire set of possible NFA states into one DFA state. There can be at most 2<sup>n</sup> distinct subsets of n states, including ∅. Only reachable subsets are generated.</p><pre>start ← ε-closure({initial})
+queue ← [start]
+for each subset S in queue:
+  for each symbol a in alphabet:
+    T ← ε-closure(move(S, a))
+    add T to queue if unseen
+    record S −a→ T
+  mark S accepting if S intersects F</pre><p>For example, the “Ends in 01” NFA moves from {q0} on 0 to {q0, q1}. Reading 1 next gives {q0, q2}, which accepts because q2 is final. The start closure gives exactly the reachable NFA states before reading input. Each move followed by a closure maintains that invariant for the next prefix, so the two machines accept precisely the same words. Sample tests illustrate agreement on individual words.</p></div></details>
+<details class="card reading" id="about"><summary>About the project</summary><div class="details-body"><h2>About the project</h2><p>Bennett University · Simulator Design · Milestone 1</p><p>Faculty: Dr. Vicky Vikrant</p><p>Mayank Yadav (S24CSEU1494) · Uday Kumar Gupta (S24CSEU1515) · Charchit (S24CSEU1468) · Hritwik (S24CSEU1506) · Priyanshu Baisla (S24CSEU1455)</p></div></details>
+</main><script type="module">const EPS = 'ε';
+const subset = states => states.length ? '{' + states.join(', ') + '}' : '∅';
+const canonical = states => [...new Set(states)].sort();
+const key = states => JSON.stringify(states);
+function validate(n) {
+  if (!n || !['states','alphabet','accepting','transitions'].every(k => Array.isArray(n[k]))) throw Error('Expected states, alphabet, accepting and transitions arrays.');
+  for (const [label, items] of [['State names',n.states],['Alphabet symbols',n.alphabet],['Accepting states',n.accepting]]) {
+    if (items.some(s => typeof s !== 'string' || !s || /[\s,{}\p{C}]/u.test(s)) || new Set(items).size !== items.length) throw Error(label + ' must be unique, nonempty and free of spaces, commas and braces.');
+  }
+  if (!n.states.includes(n.initial)) throw Error('Select an initial state.');
+  if (n.alphabet.includes(EPS) || n.alphabet.includes('∅')) throw Error('ε and ∅ are reserved.');
+  if (n.accepting.some(s => !n.states.includes(s))) throw Error('Unknown accepting state.');
+  const seen = new Set();
+  for (const t of n.transitions) {
+    if (!Array.isArray(t) || t.length !== 3 || !n.states.includes(t[0]) || !n.states.includes(t[2]) || (t[1] !== EPS && !n.alphabet.includes(t[1]))) throw Error('A transition references an unknown state or symbol.');
+    if (seen.has(key(t))) throw Error('Duplicate transition.');
+    seen.add(key(t));
+  }
+  return n;
+}
+function index(n) {
+  const rows = new Map(n.states.map(s => [s,new Map()]));
+  for (const [from,a,to] of n.transitions) {
+    const row = rows.get(from);
+    if (!row.has(a)) row.set(a,[]);
+    row.get(a).push(to);
+  }
+  return rows;
+}
+function closure(rows, seed) {
+  const found = new Set(seed), queue = [...found];
+  for (const s of queue) for (const t of rows.get(s).get(EPS) ?? []) {
+    if (!found.has(t)) { found.add(t); queue.push(t); }
+  }
+  return canonical(found);
+}
+const move = (rows, states, a) => canonical(states.flatMap(s => rows.get(s).get(a) ?? []));
+function* construction(n, limit = 128) {
+  validate(n);
+  if (!Number.isSafeInteger(limit) || limit < 1) throw Error('Enter a positive integer state limit.');
+  const rows = index(n), ids = new Map(), states = [], transitions = [];
+  function discover(members) {
+    const id = key(members);
+    if (ids.has(id)) return [ids.get(id),false];
+    if (states.length >= limit) throw Error('Conversion exceeded the ' + limit + '-state limit. Raise the limit or simplify the NFA.');
+    const name = 'D' + states.length;
+    ids.set(id,name);
+    states.push({name,members,accepting:members.some(s => n.accepting.includes(s))});
+    return [name,true];
+  }
+  const start = closure(rows,[n.initial]);
+  const [initial] = discover(start);
+  yield {title:'Close the initial state',formula:'ε-closure(' + subset([n.initial]) + ') = ' + subset(start) + ' = ' + initial, active:start, target:initial, count:1};
+  for (const {name,members} of states) for (const a of n.alphabet) {
+    const moved = move(rows,members,a), active = closure(rows,moved);
+    const [target,fresh] = discover(active);
+    transitions.push([name,a,target]);
+    yield {title:fresh ? 'Discover ' + target : 'Reuse ' + target,formula:'move(' + subset(members) + ', ' + a + ') = ' + subset(moved) + ' → ε-closure = ' + subset(active),active, members,moved,from:name,target,a,count:states.length};
+  }
+  const accepting = states.filter(s => s.accepting).map(s => s.name);
+  yield {title:'Mark accepting subsets',formula:'F′ = ' + subset(accepting) + ' · Each of these subsets intersects F.',active:n.accepting, accepting,count:states.length};
+  return {states:states.map(s=>s.name), subsets:new Map(states.map(s=>[s.name,s.members])), alphabet:[...n.alphabet],initial,accepting,transitions};
+}
+function convert(n, limit) {
+  const gen = construction(n,limit), steps = [];
+  let step = gen.next();
+  while (!step.done) { steps.push(step.value); step = gen.next(); }
+  return {dfa:step.value,steps};
+}
+function tokenize(value, alphabet) {
+  const word = value.trim();
+  if (word === '' || word === EPS) return [];
+  return alphabet.every(s => [...s].length === 1) ? [...word] : word.split(/\s+/);
+}
+function simulate(n,d,word) {
+  const nr = index(n), dr = index(d);
+  let active = closure(nr,[n.initial]), state = d.initial;
+  const history = [{active,state}];
+  for (const a of word) {
+    if (!n.alphabet.includes(a)) throw Error('Unknown input symbol: ' + a);
+    active = closure(nr,move(nr,active,a));
+    [state] = dr.get(state).get(a);
+    history.push({a,active,state});
+  }
+  return {history,nfa:active.some(s=>n.accepting.includes(s)),dfa:d.accepting.includes(state)};
+}
+// Independent reference traversal of NFA configurations (state, input position).
+function accepts(n, word) {
+  const rows = index(n), queue = [[n.initial,0]], seen = new Set();
+  for (const [s,i] of queue) {
+    const id = key([s,i]);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    if (i === word.length && n.accepting.includes(s)) return true;
+    for (const t of rows.get(s).get(EPS) ?? []) queue.push([t,i]);
+    for (const t of rows.get(s).get(word[i]) ?? []) queue.push([t,i+1]);
+  }
+  return false;
+}
+function verify(n,d) {
+  const nr=index(n), dr=index(d), start=closure(nr,[n.initial]);
+  const queue=[{active:start,state:d.initial,word:[]}], seen=new Set([key([start,d.initial])]);
+  for (const {active,state,word} of queue) {
+    if (active.some(s=>n.accepting.includes(s)) !== d.accepting.includes(state)) return {equivalent:false,word,visited:seen.size};
+    for (const a of n.alphabet) {
+      const targets=dr.get(state)?.get(a);
+      if (targets?.length !== 1) throw Error('DFA has an incomplete or nondeterministic transition.');
+      const [to]=targets, next=closure(nr,move(nr,active,a)), id=key([next,to]);
+      if (!seen.has(id)) { seen.add(id); queue.push({active:next,state:to,word:[...word,a]}); }
+    }
+  }
+  return {equivalent:true,visited:seen.size};
+}
+function samples(alphabet) {
+  const words=[[],...alphabet.map(a=>[a])];
+  if (!alphabet.length) return words;
+  let seed=42;
+  for (let i=0;i<20;i++) words.push(Array.from({length:i+2},()=>{
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return alphabet[Math.floor(seed/4294967296*alphabet.length)];
+  }));
+  for (const a of alphabet) words.push(Array(12).fill(a));
+  words.push(Array.from({length:16},(_,i)=>alphabet[i%Math.min(2,alphabet.length)]));
+  return words;
+}
+const make = (title, description, count, accepting, edges, reachable, cases) => ({
+  title,description,reachable,cases,
+  nfa:{states:Array.from({length:count},(_,i)=>'q'+i),alphabet:['0','1'],initial:'q0',
+    accepting:accepting.map(i=>'q'+i),transitions:edges.map(([s,a,t])=>['q'+s,a,'q'+t])}
+});
+const examples = [
+  make('Ends in 01','A nondeterministic branch guesses the final two symbols.',3,[2],[[0,'0',0],[0,'1',0],[0,'0',1],[1,'1',2]],3,[['01',true],['101',true],['010',false],['',false]]),
+  make('Contains 101','An accepting sink remembers that 101 was found.',4,[3],[[0,'0',0],[0,'1',0],[0,'1',1],[1,'0',2],[2,'1',3],[3,'0',3],[3,'1',3]],6,[['101',true],['11010',true],['1001',false],['',false]]),
+  make('Epsilon cycle','An ε-cycle makes the initial subset accepting. Any zeros are allowed.',3,[1],[[0,'ε',1],[1,'ε',0],[1,'0',2],[2,'ε',1]],3,[['',true],['000',true],['1',false],['01',false]]),
+  make('Multiple accepting states','Accept exactly one binary symbol. Either destination is final.',3,[1,2],[[0,'0',1],[0,'1',2]],4,[['0',true],['1',true],['01',false],['',false]]),
+  make('Unreachable and dead','Accept only 0. The unreachable q2 stays outside every reachable subset.',3,[1],[[0,'0',1],[2,'1',2]],3,[['0',true],['1',false],['00',false],['',false]])
+];
+
+const ns='http://www.w3.org/2000/svg';
+function shape(type,attrs={},value) {
+  const el=document.createElementNS(ns,type);
+  for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+  if(value!==undefined) el.textContent=value;
+  return el;
+}
+function graph(host,m,id,download) {
+  host.replaceChildren();
+  if(!m?.states.length) {
+    const p=document.createElement('p'); p.className='blank';
+    p.textContent=id==='dfa'?'Convert an NFA to see its reachable subsets.':'Add a state to begin.';
+    host.append(p); return ()=>{};
+  }
+  const r=29, cols=Math.min(5,Math.ceil(Math.sqrt(m.states.length)));
+  const positions=new Map(m.states.map((s,i)=>[s,[90+i%cols*145,85+Math.floor(i/cols)*135]]));
+  const width=cols*145+30,height=Math.ceil(m.states.length/cols)*135+25;
+  const svg=shape('svg',{viewBox:'0 0 '+width+' '+height,role:'group','aria-label':id.toUpperCase()+' transition diagram'});
+  const defs=shape('defs'), marker=shape('marker',{id:id+'-arrow',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'});
+  marker.append(shape('path',{d:'M0 0L10 5L0 10Z',fill:'#667587'})); defs.append(marker); svg.append(defs);
+  const tools=document.createElement('div'); tools.className='graph-tools';
+  const info=document.createElement('p'); info.className='graph-info';
+  let zoom=1,cx=width/2,cy=height/2,drag;
+  function view(){svg.setAttribute('viewBox',[cx-width/zoom/2,cy-height/zoom/2,width/zoom,height/zoom].join(' '));}
+  svg.style.touchAction='none';
+  svg.addEventListener('pointerdown',e=>{if(e.target.closest('.node'))return;drag=[e.clientX,e.clientY];svg.setPointerCapture(e.pointerId);});
+  svg.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const matrix=svg.getScreenCTM();
+    cx-=(e.clientX-drag[0])/matrix.a; cy-=(e.clientY-drag[1])/matrix.d;
+    drag=[e.clientX,e.clientY]; view();
+  });
+  for(const ev of ['pointerup','pointercancel','lostpointercapture']) svg.addEventListener(ev,()=>{drag=null;});
+  for(const [label,fn] of [['Zoom +',()=>{zoom=Math.min(5,zoom*1.3);view();}],['Zoom −',()=>{zoom=Math.max(.5,zoom/1.3);view();}],['Reset view',()=>{zoom=1;cx=width/2;cy=height/2;view();}],['Save SVG',()=>{
+    const copy=svg.cloneNode(true);
+    copy.setAttribute('viewBox','0 0 '+width+' '+height);
+    copy.setAttribute('width',width); copy.setAttribute('height',height);
+    copy.prepend(shape('style',{},'.edge{fill:none;stroke:#667587;stroke-width:2}.edge.active{stroke:#a36712;stroke-width:3}.edge-label{fill:#293542;stroke:#ffffff;stroke-width:5;paint-order:stroke;text-anchor:middle;font:14px monospace}.node circle{fill:#edf4ff;stroke:'+ (id==='dfa'?'#26734d':'#245d9e') +';stroke-width:2}.node.active circle{stroke:#a36712}.node text{fill:#172334;text-anchor:middle;dominant-baseline:central;font:14px monospace}'));
+    copy.insertBefore(shape('rect',{width,height,fill:'#ffffff'}),copy.children[1]);
+    download(id+'.svg',new XMLSerializer().serializeToString(copy),'image/svg+xml');
+  }]]){const b=document.createElement('button'); b.textContent=label;b.onclick=fn;tools.append(b);}
+  const groups=new Map(), edges=[], nodes=new Map();
+  for(const [from,a,to] of m.transitions){
+    const k=JSON.stringify([from,to]);
+    if(!groups.has(k)) groups.set(k,{from,to,symbols:[]});
+    groups.get(k).symbols.push(a);
+  }
+  const arrow='url(#'+id+'-arrow)';
+  for(const {from,to,symbols} of groups.values()){
+    const [x,y]=positions.get(from),[tx,ty]=positions.get(to);
+    let d,lx,ly;
+    if(from===to){d=`M ${x-18} ${y-23} C ${x-52} ${y-76}, ${x+52} ${y-76}, ${x+18} ${y-23}`;lx=x;ly=y-65;}
+    else{
+      const dist=Math.hypot(tx-x,ty-y),ux=(tx-x)/dist,uy=(ty-y)/dist;
+      const bend=groups.has(JSON.stringify([to,from]))?42:dist>170?25:0;
+      const mx=(x+tx)/2-uy*bend,my=(y+ty)/2+ux*bend;
+      const sd=Math.hypot(mx-x,my-y), ed=Math.hypot(tx-mx,ty-my);
+      const sx=x+(mx-x)/sd*r,sy=y+(my-y)/sd*r;
+      const ex=tx+(mx-tx)/ed*(r+3),ey=ty+(my-ty)/ed*(r+3);
+      d=`M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`;lx=(sx+2*mx+ex)/4;ly=(sy+2*my+ey)/4-6;
+    }
+    const path=shape('path',{d,class:'edge','marker-end':arrow});
+    edges.push({from,to,symbols,path});
+    svg.append(path,shape('text',{class:'edge-label',x:lx,y:ly},symbols.join(', ')));
+  }
+  if(positions.has(m.initial)){
+    const [x,y]=positions.get(m.initial);
+    svg.append(shape('path',{d:`M ${x-67} ${y} H ${x-r-3}`,class:'edge','marker-end':arrow}));
+  }
+  const describe=s=>s+' · '+[m.subsets ? subset(m.subsets.get(s)) : 'NFA state',s===m.initial?'Initial':'',m.accepting.includes(s)?'Accepting':''].filter(Boolean).join(' · ');
+  for(const [s,[x,y]] of positions){
+    const g=shape('g',{class:'node',tabindex:0,role:'button','aria-label':describe(s)});
+    g.append(shape('title',{},describe(s)),shape('circle',{cx:x,cy:y,r}));
+    if(m.accepting.includes(s))g.append(shape('circle',{cx:x,cy:y,r:r-5}));
+    g.append(shape('text',{x,y},s.length>6?s.slice(0,5)+'…':s));
+    g.onclick=()=>{info.textContent=describe(s);highlight([s]);};
+    g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick();}};
+    nodes.set(s,g);svg.append(g);
+  }
+  info.textContent='Select a state to inspect it. Drag to pan.';
+  host.append(tools,svg,info);
+  function highlight(active=[],from,a,to){
+    const names=new Set(active);
+    for(const [s,g] of nodes)g.classList.toggle('active',names.has(s));
+    for(const edge of edges)edge.path.classList.toggle('active',a!==undefined&&edge.symbols.includes(a)&& (Array.isArray(from)?from.includes(edge.from):edge.from===from) && (to===undefined||edge.to===to));
+  }
+  return highlight;
+}
+const $=id=>document.getElementById(id);
+const el=(tag,value)=>{const node=document.createElement(tag);if(value!==undefined)node.textContent=value;return node;};
+const button=(label,fn)=>{const b=el('button',label);b.type='button';b.onclick=fn;return b;};
+const options=(id,values,selected)=>{$(id).replaceChildren(...values.map(([key,label])=>new Option(label,key)));if(selected!==undefined)$(id).value=selected;};
+const entries=items=>items.map(x=>[x,x]);
+const message=(value='',error=false)=>{$('notice').textContent=value;$('notice').classList.toggle('error',error);};
+const pause=()=>{clearInterval(timer);timer=null;};
+let n,dfa,steps=[],step=-1,timer,revision=0,nHighlight,dHighlight;
+function download(name,data,type){
+  const url=URL.createObjectURL(new Blob([data],{type})),a=el('a');
+  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function safe(fn){try{fn();}catch(e){message(e.message,true);}}
+function update(change){
+  safe(()=>{
+    const draft=structuredClone(n);change(draft);
+    if(draft.states.length)validate(draft);
+    n=draft;$('examples').value='';$('example-note').textContent='Custom automaton';refresh();
+  });
+}
+function refresh(){
+  pause();revision++;dfa=null;steps=[];step=-1;
+  for(const id of ['result','proof','history'])$(id).replaceChildren();
+  $('convert').disabled=!n.states.length;
+  $('nfa-meta').textContent=n.states.length+' states · '+n.transitions.length+' transitions';
+  $('dfa-meta').textContent='Awaiting conversion';
+  options('initial',entries(n.states),n.initial);
+  for(const id of ['from','to'])options(id,entries(n.states));
+  options('symbol',entries([...n.alphabet,EPS]));
+  $('alphabet').value=n.alphabet.join(', ');
+  $('states').replaceChildren(...n.states.map(s=>{
+    const item=el('li'),label=el('label'),check=el('input');
+    check.type='checkbox';check.checked=n.accepting.includes(s);check.setAttribute('aria-label',s+' accepting');
+    check.onchange=()=>update(d=>{d.accepting=check.checked?[...d.accepting,s]:d.accepting.filter(x=>x!==s);});
+    label.append(check,' '+s);
+    item.append(label,button('Rename',()=>{
+      const field=el('input');field.value=s;field.setAttribute('aria-label','New name for '+s);
+      const save=()=>update(d=>{
+        const name=field.value.trim();
+        d.states[d.states.indexOf(s)]=name;
+        if(d.initial===s)d.initial=name;
+        d.accepting=d.accepting.map(x=>x===s?name:x);
+        d.transitions=d.transitions.map(([from,a,to])=>[from===s?name:from,a,to===s?name:to]);
+      });
+      item.replaceChildren(field,button('Save',save),button('Cancel',()=>{item.replaceChildren(...original);}));
+      field.onkeydown=e=>{if(e.key==='Enter')save();};field.focus();field.select();
+    }),button('Delete',()=>update(d=>{
+      d.states=d.states.filter(x=>x!==s);d.accepting=d.accepting.filter(x=>x!==s);
+      d.transitions=d.transitions.filter(([from,,to])=>from!==s&&to!==s);
+      if(d.initial===s)d.initial=d.states[0]??null;
+    })));
+    const original=[...item.childNodes];
+    return item;
+  }));
+  $('edges').replaceChildren(...n.transitions.map(([from,a,to],i)=>{
+    const li=el('li'),value=el('span',from+' —'+a+'→ '+to);
+    li.append(value,button('Remove',()=>update(d=>d.transitions.splice(i,1))));
+    return li;
+  }));
+  nHighlight=graph($('nfa-graph'),n,'nfa',download);
+  dHighlight=graph($('dfa-graph'),null,'dfa',download);
+  renderTables();showStep();message();
+}
+function load(i){
+  const ex=examples[i];n=structuredClone(ex.nfa);$('examples').value=i;
+  $('example-note').textContent=ex.description;
+  refresh();
+}
+function submit(id,fn){$(id).onsubmit=e=>{e.preventDefault();fn();};}
+options('examples',[['','Custom automaton'],...examples.map((e,i)=>[i,e.title])],0);
+$('examples').onchange=()=>{if($('examples').value!=='')load(Number($('examples').value));else $('examples').value=examples.findIndex(e=>JSON.stringify(e.nfa)===JSON.stringify(n));};
+$('reset').onclick=()=>{n={states:[],alphabet:['0','1'],initial:null,accepting:[],transitions:[]};$('examples').value='';$('example-note').textContent='Custom automaton';refresh();};
+submit('add-state',()=>{const field=$('state-name'),name=field.value.trim();const old=n;update(d=>{d.states.push(name);d.initial??=name;});if(n!==old)field.value='';});
+$('initial').onchange=()=>update(d=>{d.initial=$('initial').value;});
+submit('alphabet-form',()=>update(d=>{
+  const value=$('alphabet').value.trim();
+  const alphabet=value===''?[]:value.split(',').map(s=>s.trim());
+  validate({...d,states:['alphabet-check'],initial:'alphabet-check',accepting:[],transitions:[],alphabet});
+  if(d.transitions.some(([,a])=>a!==EPS&&!alphabet.includes(a)))throw Error('Remove transitions using symbols you want to delete first.');
+  d.alphabet=alphabet;
+}));
+submit('add-edge',()=>update(d=>{
+  if(!d.states.length)throw Error('Add states before adding a transition.');
+  d.transitions.push(['from','symbol','to'].map(id=>$(id).value));
+}));
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const f=$('file').files[0];$('file').value='';
+  if(!f)return;
+  try{
+    if(f.size>1000000)throw Error('Choose a JSON file smaller than 1 MB.');
+    const {states,alphabet,initial,accepting,transitions}=validate(JSON.parse(await f.text()));
+    n={states,alphabet,initial,accepting,transitions};$('examples').value='';$('example-note').textContent='Imported automaton';refresh();
+    message('NFA imported.');
+  }catch(e){message('Import failed. '+e.message,true);}
+};
+$('export').onclick=()=>safe(()=>download('nfa.json',JSON.stringify(validate(n),null,2),'application/json'));
+const csvCell=value=>'"'+value.replaceAll('"','""')+'"';
+function table(m){
+  const rows=index(m),alphabet=m.subsets?m.alphabet:[...m.alphabet,EPS];
+  return [['State',...(m.subsets?['NFA subset']:[]),...alphabet],...m.states.map(s=>[
+    (s===m.initial?'→ ':'')+(m.accepting.includes(s)?'★ ':'')+s,
+    ...(m.subsets?[subset(m.subsets.get(s))]:[]),
+    ...alphabet.map(a=>m.subsets?rows.get(s).get(a)[0]:subset(rows.get(s).get(a)??[]))
+  ])];
+}
+function drawTable(host,m){
+  host.replaceChildren();
+  if(!m?.states.length){host.append(el('p',m?'Add states to populate the table.':'Convert to populate the table.'));return;}
+  const [head,...body]=table(m),t=el('table'),thead=t.createTHead(),tbody=t.createTBody();
+  thead.insertRow().append(...head.map(s=>{const cell=el('th',s);cell.scope='col';return cell;}));
+  for(const row of body)tbody.insertRow().append(...row.map(s=>el('td',s)));
+  host.append(t);
+}
+function renderTables(){drawTable($('nfa-table'),n);drawTable($('dfa-table'),dfa);$('csv').disabled=!dfa;}
+$('csv').onclick=()=>download('dfa.csv',table(dfa).map(row=>row.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+const yieldUI=()=>new Promise(resolve=>setTimeout(resolve,0));
+$('convert').onclick=async()=>{
+  const version=++revision;
+  pause();$('convert').disabled=true;
+  dfa=null;steps=[];step=-1;renderTables();showStep();
+  for(const id of ['result','proof','history'])$(id).replaceChildren();
+  $('dfa-meta').textContent='Converting…';dHighlight=graph($('dfa-graph'),null,'dfa',download);
+  message('Converting reachable subsets…');await yieldUI();
+  try{
+    const limit=Number($('limit').value);
+    if(limit>4096)throw Error('The maximum configurable limit is 4096 states.');
+    const generator=construction(n,limit), trace=[];
+    let next=generator.next();
+    while(!next.done){
+      if(version!==revision)return;
+      trace.push(next.value);
+      if(trace.length%100===0){message('Converting · '+next.value.count+' subsets discovered');await yieldUI();if(version!==revision)return;}
+      next=generator.next();
+    }
+    if(version!==revision)return;
+    dfa=next.value;steps=trace;step=0;
+    $('dfa-meta').textContent=dfa.states.length+' reachable states · '+dfa.transitions.length+' transitions';
+    dHighlight=graph($('dfa-graph'),dfa,'dfa',download);
+    renderTables();showStep();message('Conversion complete.');
+  }catch(e){if(version===revision){$('dfa-meta').textContent='Awaiting conversion';message(e.message,true);}}
+  finally{if(version===revision)$('convert').disabled=false;}
+};
+function showStep(){
+  const s=steps[step];
+  $('step-count').textContent=s?'Step '+(step+1)+' / '+steps.length:'Subset construction';
+  $('step-title').textContent=s?.title??'Ready to convert';
+  $('formula').textContent=s?.formula??'ε-closure → move → ε-closure';
+  for(const b of $('controls').querySelectorAll('button'))b.disabled=!s||(b.dataset.step==='previous'&&step===0)||(b.dataset.step==='next'&&step===steps.length-1);
+    $('test-help').textContent=dfa?'Type a word such as 101, or select Test empty string (ε).':'Convert the example to start testing.';
+  for(const id of ['empty','verify'])$(id).disabled=!dfa;
+  $('test-form').querySelector('button').disabled=!dfa;
+  nHighlight?.(s?.active,s?.members,s?.a);
+  dHighlight?.(s?.accepting??[s?.from,s?.target],s?.from,s?.a,s?.target);
+}
+$('controls').onclick=e=>{
+  const action=e.target.dataset.step;if(!action||!steps.length)return;
+  pause();
+  if(action==='play'){
+    if(step===steps.length-1)step=0;
+    timer=setInterval(()=>{step++;showStep();if(step===steps.length-1)pause();},950);
+  }
+  if(action==='next')step=Math.min(step+1,steps.length-1);
+  if(action==='previous')step=Math.max(0,step-1);
+  if(action==='reset')step=0;
+  showStep();
+};
+function run(word){
+  pause();
+  $('history').replaceChildren();$('result').textContent='';
+  safe(()=>{
+    const out=simulate(n,dfa,word),frames=out.history;
+    const buttons=frames.map((f,i)=>button(i===0?'Start':i+' · '+f.a,()=>{pause();draw(i);}));
+    $('history').append(...buttons);
+    function draw(i){
+      const {a,active,state}=frames[i],prev=frames[i-1];
+      const complete=i===frames.length-1;
+      buttons.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));
+      nHighlight(active,prev?.active,a);
+      dHighlight([state],prev?.state,a,state);
+      $('result').textContent='NFA '+subset(active)+' · DFA '+state+'\n'+(complete?
+        'NFA: '+(out.nfa?'Accepted':'Rejected')+' · DFA: '+(out.dfa?'Accepted':'Rejected')+' · '+(out.nfa===out.dfa?'Agreement for this input':'Mismatch'):
+        'Reading prefix '+i+' / '+word.length);
+    }
+    let i=0;draw(i);
+    if(frames.length>1)timer=setInterval(()=>{draw(++i);if(i===frames.length-1)pause();},550);
+    message();
+  });
+}
+submit('test-form',()=>run(tokenize($('word').value,n.alphabet)));
+$('empty').onclick=()=>{$('word').value=EPS;run([]);};
+$('verify').onclick=()=>safe(()=>{
+  const words=samples(n.alphabet),failures=words.filter(word=>accepts(n,word)!==simulate(n,dfa,word).dfa);
+  const formal=verify(n,dfa);
+  $('proof').textContent=(words.length-failures.length)+' / '+words.length+' sample cases agree.\n'+
+    (formal.equivalent?'Formal check: language equivalent · '+formal.visited+' reachable pairs.':'Formal check: mismatch on '+(formal.word.join(' ')||EPS)+'.');
+});
+for(const id of ['builder','algorithm']){
+  document.querySelector('nav a[href="#'+id+'"]').addEventListener('click',()=>{$(id).open=true;});
+}
+load(0);
+</script></body></html>

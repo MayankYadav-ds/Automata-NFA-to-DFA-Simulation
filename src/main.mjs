@@ -66,7 +66,7 @@ function refresh(){
 }
 function load(i){
   const ex=examples[i];n=structuredClone(ex.nfa);$('examples').value=i;
-  $('example-note').textContent=ex.description+' Expected: '+ex.reachable+' reachable subsets.';
+  $('example-note').textContent=ex.description;
   refresh();
 }
 function submit(id,fn){$(id).onsubmit=e=>{e.preventDefault();fn();};}
@@ -150,7 +150,7 @@ function showStep(){
   $('step-title').textContent=s?.title??'Ready to convert';
   $('formula').textContent=s?.formula??'ε-closure → move → ε-closure';
   for(const b of $('controls').querySelectorAll('button'))b.disabled=!s||(b.dataset.step==='previous'&&step===0)||(b.dataset.step==='next'&&step===steps.length-1);
-    $('test-help').textContent=dfa?'Type a word such as 101, or use Test ε for the empty string.':'Convert the example to start testing.';
+    $('test-help').textContent=dfa?'Type a word such as 101, or select Test empty string (ε).':'Convert the example to start testing.';
   for(const id of ['empty','verify'])$(id).disabled=!dfa;
   $('test-form').querySelector('button').disabled=!dfa;
   nHighlight?.(s?.active,s?.members,s?.a);

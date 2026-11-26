@@ -18,7 +18,7 @@ export function graph(host,m,id,download) {
   const width=cols*145+30,height=Math.ceil(m.states.length/cols)*135+25;
   const svg=shape('svg',{viewBox:'0 0 '+width+' '+height,role:'group','aria-label':id.toUpperCase()+' transition diagram'});
   const defs=shape('defs'), marker=shape('marker',{id:id+'-arrow',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'});
-  marker.append(shape('path',{d:'M0 0L10 5L0 10Z',fill:'#8190ae'})); defs.append(marker); svg.append(defs);
+  marker.append(shape('path',{d:'M0 0L10 5L0 10Z',fill:'#667587'})); defs.append(marker); svg.append(defs);
   const tools=document.createElement('div'); tools.className='graph-tools';
   const info=document.createElement('p'); info.className='graph-info';
   let zoom=1,cx=width/2,cy=height/2,drag;
@@ -32,12 +32,12 @@ export function graph(host,m,id,download) {
     drag=[e.clientX,e.clientY]; view();
   });
   for(const ev of ['pointerup','pointercancel','lostpointercapture']) svg.addEventListener(ev,()=>{drag=null;});
-  for(const [label,fn] of [['Zoom +',()=>{zoom=Math.min(5,zoom*1.3);view();}],['Zoom −',()=>{zoom=Math.max(.5,zoom/1.3);view();}],['Reset view',()=>{zoom=1;cx=width/2;cy=height/2;view();}],['SVG',()=>{
+  for(const [label,fn] of [['Zoom +',()=>{zoom=Math.min(5,zoom*1.3);view();}],['Zoom −',()=>{zoom=Math.max(.5,zoom/1.3);view();}],['Reset view',()=>{zoom=1;cx=width/2;cy=height/2;view();}],['Save SVG',()=>{
     const copy=svg.cloneNode(true);
     copy.setAttribute('viewBox','0 0 '+width+' '+height);
     copy.setAttribute('width',width); copy.setAttribute('height',height);
-    copy.prepend(shape('style',{},'.edge{fill:none;stroke:#8190ae;stroke-width:2}.edge.active{stroke:#f4bb68;stroke-width:3}.edge-label{fill:#edf1f8;stroke:#0d1422;stroke-width:5;paint-order:stroke;text-anchor:middle;font:14px monospace}.node circle{fill:#182748;stroke:'+ (id==='dfa'?'#75e1bc':'#9baaff') +';stroke-width:2}.node.active circle{stroke:#f4bb68}.node text{fill:white;text-anchor:middle;dominant-baseline:central;font:14px monospace}'));
-    copy.insertBefore(shape('rect',{width,height,fill:'#0d1422'}),copy.children[1]);
+    copy.prepend(shape('style',{},'.edge{fill:none;stroke:#667587;stroke-width:2}.edge.active{stroke:#a36712;stroke-width:3}.edge-label{fill:#293542;stroke:#ffffff;stroke-width:5;paint-order:stroke;text-anchor:middle;font:14px monospace}.node circle{fill:#edf4ff;stroke:'+ (id==='dfa'?'#26734d':'#245d9e') +';stroke-width:2}.node.active circle{stroke:#a36712}.node text{fill:#172334;text-anchor:middle;dominant-baseline:central;font:14px monospace}'));
+    copy.insertBefore(shape('rect',{width,height,fill:'#ffffff'}),copy.children[1]);
     download(id+'.svg',new XMLSerializer().serializeToString(copy),'image/svg+xml');
   }]]){const b=document.createElement('button'); b.textContent=label;b.onclick=fn;tools.append(b);}
   const groups=new Map(), edges=[], nodes=new Map();

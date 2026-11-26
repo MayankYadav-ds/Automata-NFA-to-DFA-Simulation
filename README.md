@@ -1,13 +1,13 @@
-# AutomataLab
+# Automata
 
 **Interactive NFA → DFA Conversion Simulator**  
 Bennett University · Theory of Computation · Simulator Design, Milestone 1
 
-AutomataLab visualizes how a nondeterministic finite automaton, including ε-transitions, becomes a complete deterministic finite automaton. Build or import an automaton, step through the actual subset calculations, and trace individual words through both models.
+Automata visualizes how a nondeterministic finite automaton, including ε-transitions, becomes a complete deterministic finite automaton. Build or import an automaton, step through the actual subset calculations, and trace individual words through both models.
 
 ## Run offline
 
-Open [AutomataLab.html](AutomataLab.html) directly in a recent browser. The standalone build embeds all JavaScript and CSS. It requires no server or internet connection.
+Open [Automata.html](Automata.html) directly in a recent browser. The standalone build embeds all JavaScript and CSS. It requires no server or internet connection.
 
 ## Develop and test
 
@@ -25,14 +25,14 @@ Open `http://127.0.0.1:4173` after starting the development server. Run `node bu
 1. Choose an example or reset the builder and add a state. The first state becomes initial. Use the checkboxes to mark accepting states.
 2. Set a comma-separated alphabet. Build branching transitions by adding separate destinations for the same source and symbol. Select ε from the transition menu for a transition that consumes no input.
 3. Click **Convert to DFA**. Open **See conversion steps** to explore the walkthrough. Use the walkthrough controls, select graph states to inspect subsets, and compare the transition tables.
-4. Enter a word or click **Test ε**. For a single-character alphabet, enter an unspaced word such as `101`. For an alphabet with multi-character symbols, enter tokens separated by spaces. Select a trace frame to jump directly to that prefix.
+4. Enter a word or click **Test empty string (ε)**. For a single-character alphabet, enter an unspaced word such as `101`. For an alphabet with multi-character symbols, enter tokens separated by spaces. Select a trace frame to jump directly to that prefix.
 5. Expand **Check language equivalence** and select **Run equivalence check** to run a finite sample suite and a separate exhaustive reachable-product check.
 
 The builder reads and writes JSON, the DFA table exports CSV, and each diagram exports SVG. NFA JSON uses the keys `states`, `alphabet`, `initial`, `accepting`, and `transitions`. Each transition is an array `[source, symbol, destination]`.
 
 ## Screenshots
 
-The dashboard shows the three-step flow. Expand a section when you need the builder, walkthrough, transition tables, or equivalence checker.
+The plain light interface shows the example selector, Convert to DFA button, and string tester. Expand a section when you need the builder, walkthrough, transition tables, or equivalence checker.
 
 ![Conversion dashboard for the Ends in 01 example](docs/screenshots/dashboard.jpg)
 
@@ -53,7 +53,7 @@ The converter starts at the ε-closure of the NFA's initial state. For every rea
 - [Algorithm, expected subsets, and proof](docs/algorithm.md)
 - [Architecture](docs/architecture.md)
 - [Assessment demo script](docs/demo.md)
-- [Print-ready Milestone 1 report](report/Milestone1_Report.html)
+- [Print-ready Milestone 1 report](report/Automata_Project_Report.pdf)
 
 ## Project structure
 

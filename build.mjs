@@ -6,5 +6,5 @@ const modules=await Promise.all(['core','examples','graph','main'].map(name=>rea
 const script=modules.map(code=>code.replace(/^import .*;\r?\n/gm,'').replace(/^export /gm,'')).join('\n');
 const output=source.replace('<link rel="stylesheet" href="src/styles.css">',()=>'<style>'+css+'</style>')
   .replace('<script type="module" src="src/main.mjs"></script>',()=>'<script type="module">'+script+'</script>');
-await writeFile(new URL('AutomataLab.html',import.meta.url),output);
-console.log('Wrote AutomataLab.html. Open it in a browser for offline use.');
+await writeFile(new URL('Automata.html',import.meta.url),output);
+console.log('Wrote Automata.html. Open it in a browser for offline use.');
