@@ -68,15 +68,3 @@ The converter starts at the ε-closure of the NFA's initial state. For every rea
 ## Limits and future work
 
 Subset construction can grow exponentially. Conversion stops when it would exceed the configurable state limit, which defaults to 128. Dense graphs can have crossing edges and labels. The transition table provides an exact lookup for large graphs. DFA minimization, automatic layout for dense graphs, and background-worker conversion are future extensions.
-
-## Team
-
-| Name | Enrollment |
-|---|---|
-| Mayank Yadav | S24CSEU1494 |
-| Uday Kumar Gupta | S24CSEU1515 |
-| Charchit | S24CSEU1468 |
-| Hritwik | S24CSEU1506 |
-| Priyanshu Baisla | S24CSEU1455 |
-
-Faculty supervisor — Dr. Vicky Vikrant.
